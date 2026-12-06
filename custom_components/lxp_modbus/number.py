@@ -15,6 +15,7 @@ from .const import (
     UNIMPLEMENTED_REGISTER_VALUE,
 )
 from .entity import ModbusBridgeEntity
+from .profiles import entry_descriptions
 from .entity_descriptions.number_types import NUMBER_TYPES
 
 _LOGGER = logging.getLogger(__name__)
@@ -27,7 +28,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     
     entities = [
         ModbusBridgeNumber(coordinator, entry, desc, entity_prefix, api_client)
-        for desc in NUMBER_TYPES
+        for desc in entry_descriptions(hass.data[DOMAIN][entry.entry_id], NUMBER_TYPES, "number")
         if not desc.get("percent_of_rated_power") or rated_power(entry)
     ]
     async_add_entities(entities)

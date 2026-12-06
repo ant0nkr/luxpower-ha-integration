@@ -17,7 +17,8 @@
           "read_only": "Read Only Mode",
           "enable_device_grouping": "Enable Device Grouping",
           "battery_entities": "Battery Entities (none/auto/serial numbers)",
-          "battery_voltage_class": "Battery Voltage (V)"
+          "battery_voltage_class": "Battery Voltage (V)",
+          "unsupported_entities": "Entities your inverter model does not implement"
         }
       }
     },
@@ -48,7 +49,8 @@
           "read_only": "Read Only Mode",
           "enable_device_grouping": "Enable Device Grouping",
           "battery_entities": "Battery Entities (none/auto/serial numbers)",
-          "battery_voltage_class": "Battery Voltage (V)"
+          "battery_voltage_class": "Battery Voltage (V)",
+          "unsupported_entities": "Entities your inverter model does not implement"
         }
       }
     },

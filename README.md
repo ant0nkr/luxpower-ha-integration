@@ -63,6 +63,23 @@ Configuration is done entirely through the Home Assistant UI.
 | **Connection Retry Attempts** | integer | Number of connection retry attempts before giving up (default is 3). |
 | **Enable Device Grouping** | boolean | (v0.2.0+) Group entities into logical sub-devices for better organization (default: enabled). |
 | **Battery Entities** | string | (v1.0.0+) Battery monitoring configuration: `none` (disabled), `auto` (auto-discover), or comma-separated battery serial numbers. |
+| **Entities your inverter model does not implement** | string | What to do with entities a verified model profile marks as not implemented: `keep`, `disable` (default; created disabled, existing entities are not changed) or `hide` (not created). Models without a profile get every entity. See [Model profiles](#model-profiles). |
+
+### Model profiles
+
+All inverters share one register map, so some models show entities they do not have
+(for example three-phase sensors on a single-phase unit). A model profile lists those
+entities for one model family. It is selected from the device type (hold register 19)
+and the model code (hold registers 7-8) read at startup; both must match a real capture
+in `tests/fixtures/profiles/`. Any other inverter gets the base profile, which changes
+nothing. The selected profile and the reason are shown in the integration's diagnostics.
+
+Profiles so far: LuxPower SNA12000 EU (device type 22, model `fcaa`).
+
+To add a model, open an issue with a capture in the same format as the existing fixture:
+the model, firmware, how it was read, and the raw hold and input registers. Replace the
+serial number registers (hold 2-6 and input 115-119) before posting; the register dump in
+a diagnostics download still contains them.
 
 > [!WARNING]
 > ### Important Note on Read-Only Mode (Available since v0.1.5)

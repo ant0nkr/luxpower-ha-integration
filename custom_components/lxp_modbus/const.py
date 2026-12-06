@@ -26,6 +26,7 @@ CONF_CONNECTION_RETRIES = "connection_retries"
 CONF_ENABLE_DEVICE_GROUPING = "enable_device_grouping"
 CONF_BATTERY_ENTITIES = "battery_entities"
 CONF_BATTERY_VOLTAGE_CLASS = "battery_voltage_class"
+CONF_UNSUPPORTED_ENTITIES = "unsupported_entities"
 
 INTEGRATION_TITLE = "LuxPower Inverter (Modbus)"
 
@@ -38,6 +39,9 @@ DEFAULT_PORT = 8000
 DEFAULT_REGISTER_BLOCK_SIZE = 125
 DEFAULT_CONNECTION_RETRIES = 3
 DEFAULT_ENABLE_DEVICE_GROUPING = True
+# What to do with entities the inverter's model-family profile does not implement
+# (see profiles.py). "disable" only affects entities that are not registered yet.
+DEFAULT_UNSUPPORTED_ENTITIES = "disable"
 DEFAULT_BATTERY_ENTITIES = "none"  # User must explicitly enable; not all batteries provide data
 
 # The voltage limits in the entity descriptions were all written for 48 V battery
