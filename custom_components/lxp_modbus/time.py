@@ -6,6 +6,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .const import DOMAIN, CONF_ENTITY_PREFIX, DEFAULT_ENTITY_PREFIX
 from .entity import ModbusBridgeEntity
+from .profiles import entry_descriptions
 from .entity_descriptions.time_types import TIME_TYPES
 
 _LOGGER = logging.getLogger(__name__)
@@ -18,7 +19,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     
     entities = [
         ModbusBridgeTime(coordinator, entry, desc, entity_prefix, api_client)
-        for desc in TIME_TYPES
+        for desc in entry_descriptions(hass.data[DOMAIN][entry.entry_id], TIME_TYPES, "time")
     ]
     async_add_entities(entities)
 

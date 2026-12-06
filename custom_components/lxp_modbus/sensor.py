@@ -24,6 +24,7 @@ from .const import (
 )
 from .constants.hold_registers import H_PV_INPUT_MODEL
 from .entity import ModbusBridgeEntity
+from .profiles import entry_descriptions
 from .utils import ALL_PV_STRINGS, active_pv_strings
 from .entity_descriptions.sensor_types import SENSOR_TYPES, BATTERY_SENSOR_TYPES
 from .entity_descriptions.number_types import NUMBER_TYPES
@@ -71,11 +72,15 @@ async def async_setup_entry(hass, entry, async_add_entities):
     if pv_strings is not None:
         _LOGGER.debug("Inverter reports PV strings %s in use", sorted(pv_strings) or "none")
 
+    # Entities the inverter model does not implement are dropped or disabled here
+    # (see profiles.py); unknown models get every entity.
+    entry_data = hass.data[DOMAIN][entry.entry_id]
+
     # Create a list to hold all the entities we're about to create
     entities = [
         ModbusBridgeSensor(coordinator, entry, _apply_pv_availability(desc, pv_strings),
                            entity_prefix, api_client)
-        for desc in SENSOR_TYPES
+        for desc in entry_descriptions(entry_data, SENSOR_TYPES, "sensor")
     ]
 
     # If in read-only mode, create read-only sensors for all the control types
@@ -91,7 +96,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
         )
 
         for descriptions, platform in readonly_types:
-            for desc in descriptions:
+            for desc in entry_descriptions(entry_data, descriptions, f"read-only {platform}"):
                 # These duplicate a percentage entity on the same register and need
                 # the rated power to render, which the read-only renderer has no
                 # access to. The percentage entity already covers the register.

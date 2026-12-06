@@ -19,6 +19,7 @@ from .const import (
     CONF_ENABLE_DEVICE_GROUPING,
     CONF_BATTERY_ENTITIES,
     CONF_BATTERY_VOLTAGE_CLASS,
+    CONF_UNSUPPORTED_ENTITIES,
     BATTERY_VOLTAGE_CLASSES,
     DEFAULT_BATTERY_VOLTAGE_CLASS,
     DEFAULT_POLL_INTERVAL,
@@ -29,9 +30,11 @@ from .const import (
     DEFAULT_CONNECTION_RETRIES,
     DEFAULT_ENABLE_DEVICE_GROUPING,
     DEFAULT_BATTERY_ENTITIES,
+    DEFAULT_UNSUPPORTED_ENTITIES,
     LEGACY_REGISTER_BLOCK_SIZE,
     SERIAL_LENGTH,
 )
+from .profiles import UNSUPPORTED_MODES
 from .classes.inverter_discovery import (
     CannotConnect,
     InvalidResponse,
@@ -121,6 +124,7 @@ class LxpModbusConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             vol.Optional(CONF_ENABLE_DEVICE_GROUPING, default=DEFAULT_ENABLE_DEVICE_GROUPING): bool,
             vol.Optional(CONF_BATTERY_ENTITIES, default=DEFAULT_BATTERY_ENTITIES): str,
             vol.Required(CONF_BATTERY_VOLTAGE_CLASS, default=DEFAULT_BATTERY_VOLTAGE_CLASS): vol.In(BATTERY_VOLTAGE_CLASSES),
+            vol.Required(CONF_UNSUPPORTED_ENTITIES, default=DEFAULT_UNSUPPORTED_ENTITIES): vol.In(UNSUPPORTED_MODES),
         })
         return self.async_show_form(step_id="user", data_schema=self.add_suggested_values_to_schema(data_schema, user_input), errors=errors)
 
@@ -173,6 +177,7 @@ class LxpModbusOptionsFlow(config_entries.OptionsFlow):
             vol.Optional(CONF_ENABLE_DEVICE_GROUPING, default=current_config.get(CONF_ENABLE_DEVICE_GROUPING, DEFAULT_ENABLE_DEVICE_GROUPING)): bool,
             vol.Optional(CONF_BATTERY_ENTITIES, default=current_config.get(CONF_BATTERY_ENTITIES, DEFAULT_BATTERY_ENTITIES)): str,
             vol.Required(CONF_BATTERY_VOLTAGE_CLASS, default=current_config.get(CONF_BATTERY_VOLTAGE_CLASS, DEFAULT_BATTERY_VOLTAGE_CLASS)): vol.In(BATTERY_VOLTAGE_CLASSES),
+            vol.Required(CONF_UNSUPPORTED_ENTITIES, default=current_config.get(CONF_UNSUPPORTED_ENTITIES, DEFAULT_UNSUPPORTED_ENTITIES)): vol.In(UNSUPPORTED_MODES),
         })
 
         return self.async_show_form(

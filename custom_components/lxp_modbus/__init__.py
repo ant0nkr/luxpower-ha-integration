@@ -27,6 +27,7 @@ from .const import (
 )
 from .classes.modbus_client import LxpModbusApiClient
 from .coordinator import LxpModbusDataUpdateCoordinator
+from .profiles import select_profile
 from .utils import format_firmware_version
 
 _LOGGER = logging.getLogger(__name__)
@@ -85,6 +86,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Perform the first data refresh. Failures raise ConfigEntryNotReady, which lets
     # Home Assistant retry setup with its own backoff — do not swallow it.
     await coordinator.async_config_entry_first_refresh()
+
+    # Pick the model-family profile from the first poll, before any entity exists.
+    # Unknown or unverified models get the base profile, which changes nothing.
+    profile = select_profile(coordinator.data)
+    hass.data[DOMAIN][entry.entry_id]["profile"] = profile
+    _LOGGER.info("Register profile: %s (%s)", profile.profile.key, profile.reason)
 
     # Register the inverter device up front. Sub-devices link to it by device id,
     # which only exists once the device is in the registry — leaving it to whichever
