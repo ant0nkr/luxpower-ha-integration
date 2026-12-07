@@ -1,6 +1,6 @@
 # Entities Reference
 
-Complete reference of all entities created by the **LuxPower Modbus** integration.
+Complete reference of all entities created by the **LuxPower Modbus** integration (`v1.1.2`).
 
 ## Summary
 
@@ -18,8 +18,9 @@ Complete reference of all entities created by the **LuxPower Modbus** integratio
 
 > [!NOTE]
 > * **Device Group:** When *Enable Device Grouping* is enabled, entities are placed under `PV`, `Grid`, `EPS`, `Generator`, or `Battery` sub-devices; `Inverter` indicates the main device.
-> * **Primary Only:** Entities marked `Yes` are only created on standalone or primary (master) inverters in parallel configurations.
+> * **Primary Only:** Entities marked `Yes` are enabled by default only on standalone or primary (master) inverters in parallel configurations (they are disabled by default on secondary units).
 > * **Register(s):** `input:<reg>` = input register, `hold:<reg>` = hold register, `battery:<reg>` = battery BMS register (`5000+` range), `calculated` = derived from listed registers.
+> * **Battery Temperature (`input:67`):** Reads the inverter's physical NTC probe port. CAN-bus battery users (e.g., Pylon/Fogstar) should use **BMS Max Cell Temperature** (`input:103`) and **BMS Min Cell Temperature** (`input:104`).
 
 ## Sensors (203)
 

@@ -32,11 +32,11 @@ This integration connects directly to your inverter's WiFi dongle, providing rea
 
 ### Home Assistant Marketplace (Home Assistant 2026.11+)
 
-Starting with Home Assistant `2026.11`, HACS is built directly into Home Assistant as the **Marketplace**:
+Starting with Home Assistant `2026.11`, HACS is built directly into Home Assistant as the **Marketplace** (see the [HACS documentation](https://www.hacs.xyz/docs/marketplace/)):
 
 1. Navigate to **Settings** > **Marketplace** in your Home Assistant instance.
 2. Search for **"Luxpower Inverter (Modbus)"** and click **Install**.
-3. Restart Home Assistant when prompted.
+3. Follow the setup prompt (or restart Home Assistant if prompted).
 
 ### HACS (Home Assistant 2025.5 – 2026.10)
 
@@ -69,7 +69,7 @@ On Home Assistant versions prior to `2026.11`, install via the standalone HACS i
 | **Register Block Size** | `125` (modern) / `40` (legacy) | Use `40` on older firmware that rejects larger block reads. |
 | **Battery BMS (`5000+` registers)** | LuxPower batteries + block size `>= 120` | Third-party batteries that do not populate registers `5000+` will not expose per-battery sensors (polling automatically backs off). Not available when block size is `40`. |
 | **Battery Voltage Class** | `48 V` (default), `24 V`, `12 V` | Scales battery voltage limits and ranges in `number` controls to match your system. |
-| **Parallel Inverters** | Primary + Secondary | Configure each inverter separately; `master_only` entities are omitted on secondary units. |
+| **Parallel Inverters** | Primary + Secondary | Configure each inverter separately; `master_only` entities are disabled by default on secondary units. |
 
 ## Configuration
 
@@ -133,7 +133,8 @@ When enabled, the integration reads battery data directly from the BMS via Modbu
 When Device Grouping is enabled, each battery appears as a separate sub-device.
 
 > [!NOTE]
-> Battery data polling requires a **Register Block Size** of at least `120`. If your block size is set to `40` for older firmware, battery monitoring will not be available.
+> * Battery data polling requires a **Register Block Size** of at least `120`. If your block size is set to `40` for older firmware, battery monitoring will not be available.
+> * **Battery Temperature vs. BMS Cell Temperatures:** The **Battery Temperature** sensor reads inverter input register `67` (`I_TBAT`), which is the inverter's physical NTC temperature probe port - commonly used for Lead-Acid Batteries. When no probe is connected, the sensor may read constant value (such as `2 °C` ). For CAN-bus batteries, live cell temperatures are reported by the separate **BMS Max Cell Temperature** and **BMS Min Cell Temperature** entities, input register `103` and `104` respectively.
 
 ### Register Block Size & Reconnection Logic
 
