@@ -39,8 +39,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Get configuration values from the config entry
     host = entry.data[CONF_HOST]
     port = entry.data[CONF_PORT]
-    dongle_serial = entry.data[CONF_DONGLE_SERIAL]
-    inverter_serial = entry.data[CONF_INVERTER_SERIAL]
+    dongle_serial = str(entry.data[CONF_DONGLE_SERIAL]).strip().upper()
+    inverter_serial = str(entry.data[CONF_INVERTER_SERIAL]).strip().upper()
     poll_interval = entry.data[CONF_POLL_INTERVAL]
 
     # Determine if battery data should be requested

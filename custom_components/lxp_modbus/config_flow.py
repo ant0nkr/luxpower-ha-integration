@@ -64,7 +64,7 @@ async def async_fetch_model(user_input, errors) -> str | None:
 
 def validate_serial(value):
     """Validate that the serial number is exactly SERIAL_LENGTH characters."""
-    value = str(value)
+    value = str(value).strip().upper()
     if len(value) != SERIAL_LENGTH:
         raise vol.Invalid(f"Serial number must be exactly {SERIAL_LENGTH} characters.")
     return value
@@ -90,8 +90,8 @@ class LxpModbusConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors = {}
         if user_input is not None:
             try:
-                validate_serial(user_input[CONF_DONGLE_SERIAL])
-                validate_serial(user_input[CONF_INVERTER_SERIAL])
+                user_input[CONF_DONGLE_SERIAL] = validate_serial(user_input[CONF_DONGLE_SERIAL])
+                user_input[CONF_INVERTER_SERIAL] = validate_serial(user_input[CONF_INVERTER_SERIAL])
                 
                 # Validate connection retries
                 try:
@@ -135,8 +135,8 @@ class LxpModbusOptionsFlow(config_entries.OptionsFlow):
 
         if user_input is not None:
             try:
-                validate_serial(user_input[CONF_DONGLE_SERIAL])
-                validate_serial(user_input[CONF_INVERTER_SERIAL])
+                user_input[CONF_DONGLE_SERIAL] = validate_serial(user_input[CONF_DONGLE_SERIAL])
+                user_input[CONF_INVERTER_SERIAL] = validate_serial(user_input[CONF_INVERTER_SERIAL])
                 
                 # Validate connection retries
                 try:
