@@ -2,6 +2,11 @@
 
 All notable releases of this project are documented in this file. Full release notes are also available on [GitHub Releases](https://github.com/ant0nkr/luxpower-ha-integration/releases).
 
+## [Unreleased]
+
+### Fixed
+* The setup and reconfigure dialogs now show the saved `Register Block Size` and `Battery Voltage (V)` choices as selected when reopened. The values were always saved; the Home Assistant frontend just could not match numeric radio options to the saved value.
+
 ## [1.1.2] - 2026-11-11
 
 ### Added
