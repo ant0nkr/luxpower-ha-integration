@@ -3,6 +3,11 @@ import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.core import callback
+from homeassistant.helpers.selector import (
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 
 from .const import (
     DOMAIN,
@@ -39,6 +44,39 @@ from .classes.inverter_discovery import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+REGISTER_BLOCK_SIZES = [DEFAULT_REGISTER_BLOCK_SIZE, LEGACY_REGISTER_BLOCK_SIZE]
+
+INT_CHOICE_FIELDS = (CONF_REGISTER_BLOCK_SIZE, CONF_BATTERY_VOLTAGE_CLASS)
+
+
+def int_choice_selector(choices) -> SelectSelector:
+    """Radio-button selector for a fixed set of integer choices."""
+    return SelectSelector(
+        SelectSelectorConfig(
+            options=[str(choice) for choice in choices],
+            mode=SelectSelectorMode.LIST,
+        )
+    )
+
+
+def coerce_int_choices(user_input: dict) -> dict:
+    """Convert the integer choice fields submitted by the form back to int."""
+    for key in INT_CHOICE_FIELDS:
+        if user_input.get(key) is not None:
+            user_input[key] = int(user_input[key])
+    return user_input
+
+
+def form_values(values: dict | None) -> dict | None:
+    """Copy of stored values with the integer choice fields as strings."""
+    if values is None:
+        return None
+    values = dict(values)
+    for key in INT_CHOICE_FIELDS:
+        if values.get(key) is not None:
+            values[key] = str(values[key])
+    return values
 
 
 async def async_fetch_model(user_input, errors) -> str | None:
@@ -89,6 +127,7 @@ class LxpModbusConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input=None):
         errors = {}
         if user_input is not None:
+            coerce_int_choices(user_input)
             try:
                 validate_serial(user_input[CONF_DONGLE_SERIAL])
                 validate_serial(user_input[CONF_INVERTER_SERIAL])
@@ -116,13 +155,13 @@ class LxpModbusConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             vol.Optional(CONF_ENTITY_PREFIX, default=DEFAULT_ENTITY_PREFIX): str,
             vol.Required(CONF_RATED_POWER, default=DEFAULT_RATED_POWER): vol.All(int, vol.Range(min=1000, max=100000)),
             vol.Optional(CONF_READ_ONLY, default=DEFAULT_READ_ONLY): bool,
-            vol.Optional(CONF_REGISTER_BLOCK_SIZE, default=DEFAULT_REGISTER_BLOCK_SIZE): vol.In([DEFAULT_REGISTER_BLOCK_SIZE, LEGACY_REGISTER_BLOCK_SIZE]),
+            vol.Optional(CONF_REGISTER_BLOCK_SIZE, default=str(DEFAULT_REGISTER_BLOCK_SIZE)): int_choice_selector(REGISTER_BLOCK_SIZES),
             vol.Required(CONF_CONNECTION_RETRIES, default=DEFAULT_CONNECTION_RETRIES): vol.All(int, vol.Range(min=1, max=10)),
             vol.Optional(CONF_ENABLE_DEVICE_GROUPING, default=DEFAULT_ENABLE_DEVICE_GROUPING): bool,
             vol.Optional(CONF_BATTERY_ENTITIES, default=DEFAULT_BATTERY_ENTITIES): str,
-            vol.Required(CONF_BATTERY_VOLTAGE_CLASS, default=DEFAULT_BATTERY_VOLTAGE_CLASS): vol.In(BATTERY_VOLTAGE_CLASSES),
+            vol.Required(CONF_BATTERY_VOLTAGE_CLASS, default=str(DEFAULT_BATTERY_VOLTAGE_CLASS)): int_choice_selector(BATTERY_VOLTAGE_CLASSES),
         })
-        return self.async_show_form(step_id="user", data_schema=self.add_suggested_values_to_schema(data_schema, user_input), errors=errors)
+        return self.async_show_form(step_id="user", data_schema=self.add_suggested_values_to_schema(data_schema, form_values(user_input)), errors=errors)
 
 class LxpModbusOptionsFlow(config_entries.OptionsFlow):
     """Handle an options flow (reconfiguration) for the component."""
@@ -134,6 +173,7 @@ class LxpModbusOptionsFlow(config_entries.OptionsFlow):
         current_config = {**self.config_entry.data, **self.config_entry.options}
 
         if user_input is not None:
+            coerce_int_choices(user_input)
             try:
                 validate_serial(user_input[CONF_DONGLE_SERIAL])
                 validate_serial(user_input[CONF_INVERTER_SERIAL])
@@ -168,15 +208,15 @@ class LxpModbusOptionsFlow(config_entries.OptionsFlow):
             vol.Optional(CONF_ENTITY_PREFIX, default=current_config.get(CONF_ENTITY_PREFIX, '')): vol.All(str),
             vol.Required(CONF_RATED_POWER, default=current_config.get(CONF_RATED_POWER)): vol.All(int, vol.Range(min=1000, max=100000)),
             vol.Optional(CONF_READ_ONLY, default=DEFAULT_READ_ONLY): bool,
-            vol.Optional(CONF_REGISTER_BLOCK_SIZE, default=current_config.get(CONF_REGISTER_BLOCK_SIZE, DEFAULT_REGISTER_BLOCK_SIZE)): vol.In([DEFAULT_REGISTER_BLOCK_SIZE, LEGACY_REGISTER_BLOCK_SIZE]),
+            vol.Optional(CONF_REGISTER_BLOCK_SIZE, default=str(current_config.get(CONF_REGISTER_BLOCK_SIZE, DEFAULT_REGISTER_BLOCK_SIZE))): int_choice_selector(REGISTER_BLOCK_SIZES),
             vol.Required(CONF_CONNECTION_RETRIES, default=current_config.get(CONF_CONNECTION_RETRIES, DEFAULT_CONNECTION_RETRIES)): vol.All(int, vol.Range(min=1, max=10)),
             vol.Optional(CONF_ENABLE_DEVICE_GROUPING, default=current_config.get(CONF_ENABLE_DEVICE_GROUPING, DEFAULT_ENABLE_DEVICE_GROUPING)): bool,
             vol.Optional(CONF_BATTERY_ENTITIES, default=current_config.get(CONF_BATTERY_ENTITIES, DEFAULT_BATTERY_ENTITIES)): str,
-            vol.Required(CONF_BATTERY_VOLTAGE_CLASS, default=current_config.get(CONF_BATTERY_VOLTAGE_CLASS, DEFAULT_BATTERY_VOLTAGE_CLASS)): vol.In(BATTERY_VOLTAGE_CLASSES),
+            vol.Required(CONF_BATTERY_VOLTAGE_CLASS, default=str(current_config.get(CONF_BATTERY_VOLTAGE_CLASS, DEFAULT_BATTERY_VOLTAGE_CLASS))): int_choice_selector(BATTERY_VOLTAGE_CLASSES),
         })
 
         return self.async_show_form(
             step_id="init",
-            data_schema=self.add_suggested_values_to_schema(options_schema, current_config),
+            data_schema=self.add_suggested_values_to_schema(options_schema, form_values(current_config)),
             errors=errors,
         )
