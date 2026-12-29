@@ -2,6 +2,11 @@
 
 All notable releases of this project are documented in this file. Full release notes are also available on [GitHub Releases](https://github.com/ant0nkr/luxpower-ha-integration/releases).
 
+## [Unreleased]
+
+### Fixed
+* Fixed `Generator Power` on `Bcaa` inverters reporting a running counter as watts. The existing entity now reports AC input power only when the generator is selected.
+
 ## [1.1.2] - 2026-11-11
 
 ### Added
