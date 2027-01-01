@@ -109,6 +109,8 @@ async def test_options_submit_stores_ints():
         form = await flow.async_step_init()
         submitted = {
             **{k: v for k, v in STORED.items()},
+            CONF_DONGLE_SERIAL: " ba12345678 ",
+            CONF_INVERTER_SERIAL: "inv1234567 ",
             CONF_REGISTER_BLOCK_SIZE: "40",
             CONF_BATTERY_VOLTAGE_CLASS: "12",
         }
@@ -119,6 +121,8 @@ async def test_options_submit_stores_ints():
 
     assert result["type"] == "create_entry"
     saved = flow.hass.config_entries.async_update_entry.call_args.kwargs["data"]
+    assert saved[CONF_DONGLE_SERIAL] == "BA12345678"
+    assert saved[CONF_INVERTER_SERIAL] == "INV1234567"
     assert saved[CONF_REGISTER_BLOCK_SIZE] == 40
     assert saved[CONF_BATTERY_VOLTAGE_CLASS] == 12
 
@@ -131,6 +135,8 @@ async def test_user_submit_stores_ints():
     form = await flow.async_step_user()
     user_input = form["data_schema"]({
         **STORED,
+        CONF_DONGLE_SERIAL: " ba12345678 ",
+        CONF_INVERTER_SERIAL: "inv1234567 ",
         CONF_REGISTER_BLOCK_SIZE: "40",
         CONF_BATTERY_VOLTAGE_CLASS: "24",
     })
@@ -139,6 +145,8 @@ async def test_user_submit_stores_ints():
         await flow.async_step_user(user_input)
 
     data = create.call_args.kwargs["data"]
+    assert data[CONF_DONGLE_SERIAL] == "BA12345678"
+    assert data[CONF_INVERTER_SERIAL] == "INV1234567"
     assert data[CONF_REGISTER_BLOCK_SIZE] == 40
     assert data[CONF_BATTERY_VOLTAGE_CLASS] == 24
 

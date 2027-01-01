@@ -5,9 +5,9 @@ All notable releases of this project are documented in this file. Full release n
 ## [Unreleased]
 
 ### Fixed
-### Fixed
-### Fixed
 * Dongle and inverter serial numbers are now upper-cased and trimmed during setup and reconfiguration, so serials typed in lower case no longer fail with a serial mismatch.
+* Fixed `Generator Power` on `Bcaa` inverters reporting a running counter as watts. The existing entity now reports AC input power only when the generator is selected.
+* The setup and reconfigure dialogs now show the saved `Register Block Size` and `Battery Voltage (V)` choices as selected when reopened. The values were always saved; the Home Assistant frontend just could not match numeric radio options to the saved value.
 
 ## [1.1.2] - 2026-11-11
 
