@@ -4,6 +4,7 @@ import pytest
 
 from custom_components.lxp_modbus.entity_descriptions.number_types import NUMBER_TYPES
 from custom_components.lxp_modbus.entity_descriptions.selectbox_types import SELECTBOX_TYPES
+from custom_components.lxp_modbus.entity_descriptions.switch_types import SWITCH_TYPES
 
 
 @pytest.mark.parametrize(
@@ -27,3 +28,20 @@ def test_fan_write_preserves_other_fields(name, original, value, expected):
     assert updated == expected
     for key, desc in controls.items():
         assert desc["extract"](updated) == (value if key == name else desc["extract"](original))
+
+
+@pytest.mark.parametrize(
+    "name,register,mask",
+    [
+        ("Share Battery", 110, 0x0008),
+    ],
+)
+def test_switch_write_preserves_other_bits(name, register, mask):
+    desc, = (d for d in SWITCH_TYPES if d["name"] == name)
+    assert desc["register"] == register
+    for original in (0, 8, 24, 0xAAAA, 0x5555, 0xFFFF):
+        assert desc["extract"](original) == bool(original & mask)
+        for state in (0, 1):
+            updated = desc["compose"](original, state)
+            assert updated == (original | mask if state else original & ~mask)
+            assert desc["extract"](updated) == state
