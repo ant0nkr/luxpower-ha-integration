@@ -165,7 +165,7 @@ All energy sensors use `total_increasing` in `kWh`. Map the `Total` sensors in *
 
 ## Entities
 
-See [ENTITIES.md](ENTITIES.md) for the complete reference table of all 747 inverter entities and 18 per-battery sensors.
+See [ENTITIES.md](ENTITIES.md) for the complete reference table of all 749 inverter entities and 18 per-battery sensors.
 
 ### Sensors
 Provides operational, energy, and diagnostic data, including:
@@ -174,7 +174,8 @@ Provides operational, energy, and diagnostic data, including:
 * PV Power (Total and per-string)
 * Grid Import/Export Power
 * **Generator Power:** On `Bcaa`, this is the power drawn by the inverter from the generator, not its total output. It reads zero when the grid input is selected. Do not add it to `Power from Grid`: both use the same AC input meter on this model.
-* Load Power & Calculated Load Percentage
+* Load Power shows total consumption. EPS Load Power and Grid Load Power show the backup and grid-side portions where supported. Avoid adding them to the total.
+* Calculated Load Percentage
 * Battery Charge/Discharge Power
 * Daily & Total Energy Statistics (PV, Grid, Load, etc.)
 * Temperatures (Battery, Radiator, etc.)

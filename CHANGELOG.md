@@ -8,6 +8,7 @@ All notable releases of this project are documented in this file. Full release n
 * Added maximum speed and slope controls for both fans (#195).
 * Added the Share Battery switch (#196).
 * Added the Generator Boost switch (#197).
+* Added EPS Load Power and Grid Load Power to show consumption on each side during bypass (#201).
 
 ### Fixed
 * Dongle and inverter serial numbers are now upper-cased and trimmed during setup and reconfiguration, so serials typed in lower case no longer fail with a serial mismatch.

@@ -14,7 +14,7 @@ from ..constants.hold_registers import (
 from ..constants.battery_registers import *
 from ..constants.fault_codes import FAULT_CODES
 from ..constants.warning_codes import WARNING_CODES
-from ..const import CONF_RATED_POWER
+from ..const import CONF_RATED_POWER, UNIMPLEMENTED_REGISTER_VALUE
 from ..utils import (
     advance_inverter_clock, decode_bitmask_to_string, decode_inverter_clock, energy_balance,
     get_highest_set_bit, sum_pv_registers,
@@ -40,6 +40,25 @@ def _afci_sensor(name, register, *, unit=None, icon="mdi:shield-alert-outline"):
     if unit is not None:
         description["state_class"] = "measurement"
     return description
+
+
+def _load_power_sensor(group, register):
+    """Report the load on one side of the inverter, including during bypass."""
+    return {
+        "name": f"{group} Load Power",
+        "register": register,
+        "register_type": "input",
+        "extract": lambda value: None if value == UNIMPLEMENTED_REGISTER_VALUE else value,
+        "unit": "W",
+        "device_class": "power",
+        "state_class": "measurement",
+        "icon": "mdi:home-lightning-bolt",
+        "suggested_display_precision": 0,
+        "enabled": True,
+        "visible": True,
+        "master_only": False,
+        "device_group": group,
+    }
 
 
 SENSOR_TYPES = [
@@ -1126,6 +1145,8 @@ SENSOR_TYPES = [
         "visible": True,
         "master_only": False,
     },
+    _load_power_sensor("EPS", I_EPS_LOAD_POWER),
+    _load_power_sensor("Grid", I_GRID_LOAD_POWER),
     {
         "name": "On-Grid Load Power",
         "register": I_ONGRID_LOAD_POWER,

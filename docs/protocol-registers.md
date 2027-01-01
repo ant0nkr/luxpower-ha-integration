@@ -27,6 +27,15 @@ with both fans at 70% and Default. In #193, a GETA CJAA unit confirmed the
 low byte but did not retain Fan 2 settings. A zero high byte alone does not
 identify a model or establish Fan 2 support.
 
+### EPS and grid-side load power
+
+Inputs 211 and 212 report backup and grid-side consumption in watts. These
+readings can remain active during bypass when EPS Power (24) and On-Grid Load
+Power (114) read zero. In #201, a Bcaa reported 1,660 W and 1,594 W against
+3,254 W total (170). The sum can differ slightly from the measured total.
+Both sensors use existing input polls. Missing values and `0xFFFF` produce
+an unknown reading. Zero is valid. Other inverter families remain unverified.
+
 ## Verified against the document
 
 These are pinned by `tests/test_register_ranges.py`. Changing one fails the suite.

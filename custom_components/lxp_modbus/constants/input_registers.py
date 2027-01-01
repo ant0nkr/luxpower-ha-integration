@@ -254,6 +254,10 @@ I_ONGRID_LOAD_POWER_T = 209 # On-grid load power T-phase (Unit: W).
 # One-Click Charging
 I_REMAINING_CHARGE_TIME = 210 # Remaining charge time for one-click charging (Unit: min, Range: 0-65535).
 
+# Load split during grid bypass (#201)
+I_EPS_LOAD_POWER = 211  # EPS-side load (W).
+I_GRID_LOAD_POWER = 212  # Grid-side load (W).
+
 # Additional Temperature Sensors
 I_TEMP_NTC_FOR_INDC = 214 # NTC temperature for INDC (Unit: °C, Range: -40-125).
 I_TEMP_NTC_FOR_DCDCL = 215 # NTC temperature for DCDCL (Unit: °C, Range: -40-125).
