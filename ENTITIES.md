@@ -131,7 +131,7 @@ Complete reference of all entities created by the **LuxPower Modbus** integratio
 | Generator Voltage L1N | Generator | V | voltage | measurement | `input:195` | No | Yes |
 | Generator Voltage L2N | Generator | V | voltage | measurement | `input:196` | No | Yes |
 | Generator Frequency | Generator | Hz | frequency | measurement | `input:122` | No | Yes |
-| Generator Power | Generator | W | power | measurement | `input:123` | No | Yes |
+| Generator Power | Generator | W | power | measurement | `input:123` ([Bcaa](docs/protocol-registers.md#bcaa-generator-power): `input:27` when `input:77` bit 0 is set, otherwise 0) | No | Yes |
 | Remaining One-Click Charge Time | Inverter | min | duration | measurement | `input:210` | No | Yes |
 | Bus 1 Voltage | Inverter | V | voltage | measurement | `input:38` | No | Yes |
 | Bus 2 Voltage | Inverter | V | voltage | measurement | `input:39` | No | Yes |

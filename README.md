@@ -173,6 +173,7 @@ Provides operational, energy, and diagnostic data, including:
 * Battery SOC & SOH
 * PV Power (Total and per-string)
 * Grid Import/Export Power
+* **Generator Power:** On `Bcaa`, this is the power drawn by the inverter from the generator, not its total output. It reads zero when the grid input is selected. Do not add it to `Power from Grid`: both use the same AC input meter on this model.
 * Load Power & Calculated Load Percentage
 * Battery Charge/Discharge Power
 * Daily & Total Energy Statistics (PV, Grid, Load, etc.)

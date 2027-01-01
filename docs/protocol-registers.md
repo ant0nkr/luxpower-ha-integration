@@ -69,6 +69,22 @@ Power Offset`, 117 `Start Charge P_import Threshold`, both min −32768), where
 `test_signed_registers_declare_a_negative_minimum` enforces the invariant this
 relies on: any description converting to signed must declare a negative minimum.
 
+### Bcaa generator power
+
+On a `Bcaa` inverter (hold 7–8: `0x4263`, `0x6161`), input 123 tracked elapsed
+seconds even with the generator off. Across 3,804 simultaneous samples the
+difference `(input 69 - input 123) mod 65536` stayed at 18,290, including when
+input 123 wrapped from 65,535 to 38. This is not a W/kW conversion issue.
+
+One poll with GEN selected returned inputs 27 = 2,914, 69 = 40,736, 77 = 1
+and 123 = 22,446. Integrating input 27 over 140 minutes on GEN gave 6.919 kWh,
+consistent with the inverter's 6.9 kWh increase in imported energy. This checks
+the inverter's AC input, not loads connected directly to the generator.
+
+For this model only, use input 27 when bit 0 of input 77 selects GEN, otherwise
+report zero. Frequency alone does not indicate that the inverter accepted GEN.
+Keep input 123 for other models. See `tests/test_generator_power.py`.
+
 ## Reading 0 is not an error
 
 Many of these settings read `0` on real hardware when the feature is not configured,
