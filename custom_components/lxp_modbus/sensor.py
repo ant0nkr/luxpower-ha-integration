@@ -21,10 +21,8 @@ from .const import (
     HELD_POLL_ALLOWANCE_SECONDS,
     HELD_SOURCE_STALE_CYCLES,
     HOLD_REGISTER_POLL_EVERY,
-    UNIMPLEMENTED_REGISTER_VALUE,
 )
 from .constants.hold_registers import H_PV_INPUT_MODEL
-from .constants.input_registers import I_AC_INPUT_TYPE_FLAGS, I_GEN_POWER, I_PTOUSER
 from .entity import ModbusBridgeEntity
 from .profiles import entry_descriptions
 from .utils import ALL_PV_STRINGS, active_pv_strings
@@ -37,17 +35,6 @@ from .entity_descriptions.time_types import TIME_TYPES
 _LOGGER = logging.getLogger(__name__)
 
 _PV_STRING_NAME = re.compile(r"^PV(\d)\b")
-
-
-def _bcaa_generator_power(registers: dict) -> int | None:
-    """On Bcaa, input 123 counts seconds; input 27 meters the selected AC source."""
-    flags = registers.get(I_AC_INPUT_TYPE_FLAGS)
-    if flags is None or flags == UNIMPLEMENTED_REGISTER_VALUE:
-        return None
-    if not (flags & 1):
-        return 0
-    power = registers.get(I_PTOUSER)
-    return None if power == UNIMPLEMENTED_REGISTER_VALUE else power
 
 
 def _apply_pv_availability(desc: dict, pv_strings) -> dict:
@@ -163,12 +150,8 @@ class ModbusBridgeSensor(ModbusBridgeEntity, SensorEntity):
         # Call the parent __init__ to handle all the common setup
         super().__init__(coordinator, entry, desc, entity_prefix, api_client)
 
-        # Keep the original register-based unique ID, including on Bcaa.
-        self._use_bcaa_generator_power = (
-            self._register_type == "input"
-            and self._register == I_GEN_POWER
-            and entry.data.get("model") == "Bcaa"
-        )
+        # Profile readers change the data source while retaining the register-based ID.
+        self._input_reader = desc.get("input_reader")
 
         # Set sensor-specific attributes from the description dictionary
         self._attr_state_class = self._desc.get("state_class")
@@ -193,8 +176,8 @@ class ModbusBridgeSensor(ModbusBridgeEntity, SensorEntity):
         if not self.coordinator.data:
             return None
 
-        if self._use_bcaa_generator_power:
-            return _bcaa_generator_power(self.coordinator.data.get("input", {}))
+        if self._input_reader is not None:
+            return self._input_reader(self.coordinator.data.get("input", {}))
 
         raw_val = None
 
@@ -279,8 +262,8 @@ class ModbusBridgeSensor(ModbusBridgeEntity, SensorEntity):
         """
         if self._is_held():
             return None
-        if self._use_bcaa_generator_power:
-            # Changes to the AC source or import matter, not ticks of register 123.
+        if self._input_reader is not None:
+            # The original register may be unrelated to this profile's reading.
             return self.native_value
         return super()._source_fingerprint()
 

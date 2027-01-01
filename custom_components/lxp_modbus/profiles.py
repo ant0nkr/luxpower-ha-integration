@@ -5,8 +5,8 @@ supported inverter. A profile records how one model family differs from that bas
 backed by evidence from real hardware: a fixture with the model, firmware and a raw
 register capture (tests/fixtures/profiles/).
 
-This first version covers availability only: which entities a family does not
-implement. It does not change how any register is decoded.
+Profiles can supply an input reader and identify unsupported entities. Reader
+overrides apply independently of the user's visibility preferences.
 
 Rules:
 * A profile is selected from the first poll, by device type code (hold 19) and model
@@ -26,11 +26,13 @@ What the integration does with an entity the profile marks as unsupported is the
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 import logging
 import re
 
-from .const import CONF_UNSUPPORTED_ENTITIES, DEFAULT_UNSUPPORTED_ENTITIES
+from .const import CONF_UNSUPPORTED_ENTITIES, DEFAULT_UNSUPPORTED_ENTITIES, UNIMPLEMENTED_REGISTER_VALUE
+from .constants.input_registers import I_AC_INPUT_TYPE_FLAGS, I_GEN_POWER, I_PTOUSER
 from .utils import decode_model_from_registers, format_firmware_version
 
 _LOGGER = logging.getLogger(__name__)
@@ -62,6 +64,7 @@ class RegisterProfile:
     unsupported_input: frozenset[int] = frozenset()
     unsupported_names: tuple[re.Pattern, ...] = ()
     evidence: tuple[str, ...] = ()
+    generator_power: Callable[[dict], int | None] | None = None
 
     def matches(self, device_type, model) -> bool:
         return device_type in self.device_types and model in self.models
@@ -110,7 +113,28 @@ SNA_EU = RegisterProfile(
     evidence=("luxpower_sna12000_eu_fcaa.json",),
 )
 
-PROFILES: tuple[RegisterProfile, ...] = (SNA_EU,)
+
+def _bcaa_generator_power(registers: dict) -> int | None:
+    """On Bcaa, input 123 counts seconds; input 27 meters the selected AC source."""
+    flags = registers.get(I_AC_INPUT_TYPE_FLAGS)
+    if flags is None or flags == UNIMPLEMENTED_REGISTER_VALUE:
+        return None
+    if not (flags & 1):
+        return 0
+    power = registers.get(I_PTOUSER)
+    return None if power == UNIMPLEMENTED_REGISTER_VALUE else power
+
+
+SNA5000 = RegisterProfile(
+    key="luxpower_sna5000_bcaa",
+    name="LuxPower SNA5000",
+    device_types=frozenset({6}),
+    models=frozenset({"Bcaa"}),
+    generator_power=_bcaa_generator_power,
+    evidence=tuple(f"luxpower_sna5000_bcaa_l{n}.json" for n in (1, 2, 3)),
+)
+
+PROFILES: tuple[RegisterProfile, ...] = (SNA_EU, SNA5000)
 
 
 @dataclass(frozen=True)
@@ -143,11 +167,10 @@ class ProfileSelection:
 def select_profile(data: dict | None) -> ProfileSelection:
     """Pick the profile for the inverter that produced this poll."""
     hold = (data or {}).get("hold") or {}
-    if H_DEVICE_TYPE not in hold or not all(reg in hold for reg in H_MODEL):
-        return ProfileSelection(BASE_PROFILE, "settings registers not read yet")
-
-    device_type = hold[H_DEVICE_TYPE]
-    model = decode_model_from_registers(hold)
+    device_type = hold.get(H_DEVICE_TYPE)
+    model = decode_model_from_registers(hold) if all(reg in hold for reg in H_MODEL) else None
+    if device_type is None or model is None:
+        return ProfileSelection(BASE_PROFILE, "settings registers not read yet", device_type, model)
     firmware = format_firmware_version(hold)
     for profile in PROFILES:
         if profile.matches(device_type, model):
@@ -194,4 +217,19 @@ def entry_descriptions(entry_data: dict, descriptions, label: str = "") -> list:
     mode = (entry_data.get("settings") or {}).get(
         CONF_UNSUPPORTED_ENTITIES, DEFAULT_UNSUPPORTED_ENTITIES
     )
-    return apply_profile(descriptions, entry_data.get("profile"), mode, label)
+    selection = entry_data.get("profile")
+    result = apply_profile(descriptions, selection, mode, label)
+    reader = selection.profile.generator_power if selection else None
+    # Preserve #205 on an incomplete first poll unless live identifiers disagree.
+    device_type = selection.device_type if selection else None
+    model = selection.model if selection else None
+    if device_type is None or model is None:
+        if model is None:
+            model = (entry_data.get("settings") or {}).get("model")
+        if model in SNA5000.models and (device_type is None or device_type in SNA5000.device_types):
+            reader = SNA5000.generator_power
+    if reader is not None:
+        for i, desc in enumerate(result):
+            if desc.get("register_type") == "input" and desc.get("register") == I_GEN_POWER:
+                result[i] = {**desc, "input_reader": reader}
+    return result

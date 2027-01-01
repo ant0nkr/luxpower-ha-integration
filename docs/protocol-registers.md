@@ -92,6 +92,12 @@ relies on: any description converting to signed must declare a negative minimum.
 
 ### Bcaa generator power
 
+Three SNA5000 units reported device type 6, model `Bcaa` and firmware
+`CBAA-328E96`. The redacted snapshots in
+`tests/fixtures/profiles/luxpower_sna5000_bcaa_l*.json` show grid operation
+with input 77 bit 0 clear and nonzero values in input 123. The profile reports
+0 W in each case and retains the original register-based entity ID.
+
 On a `Bcaa` inverter (hold 7–8: `0x4263`, `0x6161`), input 123 tracked elapsed
 seconds even with the generator off. Across 3,804 simultaneous samples the
 difference `(input 69 - input 123) mod 65536` stayed at 18,290, including when

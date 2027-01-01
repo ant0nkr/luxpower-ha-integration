@@ -6,21 +6,23 @@ from unittest.mock import MagicMock
 import pytest
 
 from custom_components.lxp_modbus.entity_descriptions.sensor_types import SENSOR_TYPES
+from custom_components.lxp_modbus.profiles import entry_descriptions, select_profile
 from custom_components.lxp_modbus.sensor import ModbusBridgeSensor
 
 
-def generator_sensor(model, registers):
+def generator_sensor(model, registers, hold=None):
     coordinator = MagicMock()
-    coordinator.data = {"input": registers}
+    coordinator.data = {"input": registers, "hold": hold or {}}
     entry = SimpleNamespace(data={"model": model} if model else {})
-    desc = next(d for d in SENSOR_TYPES if d["name"] == "Generator Power")
+    data = {"settings": entry.data, "profile": select_profile(coordinator.data)}
+    desc = next(d for d in entry_descriptions(data, SENSOR_TYPES) if d["name"] == "Generator Power")
     return ModbusBridgeSensor(coordinator, entry, desc, "lxp", None)
 
 
 def test_bcaa_generator_power_tracks_the_selected_input():
     # Live Bcaa snapshot: input 123 was counting seconds, not watts.
     registers = {27: 2914, 69: 40736, 77: 1, 122: 5066, 123: 22446}
-    sensor = generator_sensor("Bcaa", registers)
+    sensor = generator_sensor(None, registers, {7: 0x4263, 8: 0x6161, 19: 6})
     assert sensor.unique_id == "lxp_123_generator_power"
     assert sensor.native_unit_of_measurement == "W"
     assert sensor.native_value == 2914
@@ -62,3 +64,15 @@ def test_other_models_keep_register_123(model):
     assert sensor.native_value == 1250
     registers.pop(123)
     assert sensor.native_value is None
+
+
+@pytest.mark.parametrize("hold", [
+    {19: 99},
+    {7: 0x6663, 8: 0x6161},
+    {7: 0x4263, 8: 0x6161, 19: 99},
+    {7: 0x6663, 8: 0x6161, 19: 6},
+    {7: 0x6663, 8: 0x6161, 19: 22},
+])
+def test_live_identity_overrides_saved_bcaa(hold):
+    sensor = generator_sensor("Bcaa", {77: 0, 123: 1250}, hold)
+    assert sensor.native_value == 1250

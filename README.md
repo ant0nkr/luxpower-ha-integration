@@ -110,9 +110,16 @@ Configuration is done entirely through the Home Assistant UI:
 
 The integration uses the shared register map by default. At startup, it compares
 the device type (holding register 19) and model code (holding registers 7–8)
-against verified captures. The first profile covers the single-phase LuxPower
-SNA12000 EU (device type 22, model `fcaa`). Missing or unmatched identifiers
-leave all entities unchanged. Diagnostics show the selected profile and reason.
+against verified captures. Diagnostics show the selected profile and reason.
+
+| Model | Device type | Model code | Profile behavior |
+| --- | --- | --- | --- |
+| SNA5000 | 6 | `Bcaa` | [Generator Power](docs/protocol-registers.md#bcaa-generator-power) uses the selected AC source. All entities remain available. |
+| SNA12000 EU | 22 | `fcaa` | Optional filtering of unsupported entities on this single-phase model. |
+
+Unmatched identifiers keep the shared map. If the first settings read is
+incomplete, the integration preserves the generator correction for a known
+`Bcaa` unless the available live identifiers contradict it.
 
 Choose how to handle entities the profile identifies as unsupported.
 

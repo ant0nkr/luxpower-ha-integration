@@ -45,6 +45,7 @@ from custom_components.lxp_modbus.profiles import (
     BASE_PROFILE,
     PROFILES,
     SNA_EU,
+    SNA5000,
     UNSUPPORTED_DISABLE,
     UNSUPPORTED_HIDE,
     UNSUPPORTED_KEEP,
@@ -151,9 +152,16 @@ class TestSelection:
 # --- Filtering --------------------------------------------------------------------------
 
 class TestApplyProfile:
-    def test_bcaa_uses_shared_map_even_in_hide_mode(self):
-        selection = select_profile({"hold": {7: 0x4263, 8: 0x6161, 19: 6}})
-        assert selection.is_fallback
+    @pytest.mark.parametrize("filename", SNA5000.evidence)
+    def test_bcaa_keeps_all_entities_even_in_hide_mode(self, filename):
+        data = load_capture(FIXTURES / filename)
+        assert set(data["hold"]) == {7, 8, 9, 10, 19}
+        assert set(data["input"]) == {27, 69, 77, 122, 123}
+        selection = select_profile(data)
+        assert selection.profile is SNA5000
+        assert selection.firmware == data["firmware"]
+        assert data["input"][123] > 0
+        assert selection.profile.generator_power(data["input"]) == 0
         for descriptions in ALL_DESCRIPTIONS.values():
             assert apply_profile(descriptions, selection, UNSUPPORTED_HIDE) == list(descriptions)
 
@@ -434,4 +442,18 @@ async def test_diagnostics_show_the_fallback(hass, enable_custom_integrations, c
     assert diag["profile"]["key"] == BASE_PROFILE.key
     assert diag["profile"]["fallback"] is True
     assert "99" in diag["profile"]["reason"]
+    await unload(hass, entry)
+
+
+@pytest.mark.parametrize("mode", [UNSUPPORTED_KEEP, UNSUPPORTED_DISABLE, UNSUPPORTED_HIDE])
+async def test_sna5000_generator_power_in_home_assistant(hass, enable_custom_integrations, mode):
+    entry = make_entry(hass, mode)
+    capture = load_capture(FIXTURES / SNA5000.evidence[0])
+    await set_up(hass, entry, capture_dongle(capture))
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    assert diag["profile"]["key"] == SNA5000.key
+    generator = registered(hass, "sensor", "sna_123_generator_power")
+    assert generator.disabled_by is None
+    assert float(hass.states.get(generator.entity_id).state) == 0
+    assert "input_reader" not in find(SENSOR_TYPES, "Generator Power")
     await unload(hass, entry)

@@ -1,0 +1,21 @@
+{
+  "model": "Bcaa",
+  "device_type": 6,
+  "firmware": "CBAA-328E96",
+  "captured": "2027-01-01",
+  "source": "SNA5000, read-only dongle capture of holding and input registers 0-124. Only model, firmware, device type and AC source measurements retained.",
+  "hold": {
+    "7": 16995,
+    "8": 24929,
+    "9": 36402,
+    "10": 406,
+    "19": 6
+  },
+  "input": {
+    "27": 669,
+    "69": 63398,
+    "77": 32,
+    "122": 0,
+    "123": 54480
+  }
+}
