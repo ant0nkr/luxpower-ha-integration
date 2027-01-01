@@ -1,6 +1,6 @@
 # Entities Reference
 
-Complete reference of all entities created by the **LuxPower Modbus** integration (`v1.1.2`).
+Complete reference of all entities created by the **LuxPower Modbus** integration (unreleased).
 
 ## Summary
 
@@ -9,12 +9,12 @@ Complete reference of all entities created by the **LuxPower Modbus** integratio
 | [Sensors](#sensors-203) | 203 | Operational, energy, state, and diagnostic sensors |
 | [Battery Sensors](#battery-sensors-18-per-battery) | 18 × batteries | Created per connected LuxPower battery when Battery Entities is enabled |
 | [Binary Sensors](#binary-sensors-5) | 5 | Grid connectivity and BMS status flags |
-| [Numbers](#numbers-338) | 338 | Writable numeric settings (exposed as `sensor` in Read-Only Mode) |
+| [Numbers](#numbers-340) | 340 | Writable numeric settings (exposed as `sensor` in Read-Only Mode) |
 | [Switches](#switches-30) | 30 | Writable feature toggles (exposed as `sensor` in Read-Only Mode) |
-| [Selects](#selects-17) | 17 | Writable mode selectors (exposed as `sensor` in Read-Only Mode) |
+| [Selects](#selects-19) | 19 | Writable mode selectors (exposed as `sensor` in Read-Only Mode) |
 | [Buttons](#buttons-4) | 4 | Maintenance and reset actions (omitted in Read-Only Mode) |
 | [Time](#time-144) | 144 | Charge/discharge and peak-shaving schedules (exposed as `sensor` in Read-Only Mode) |
-| **Total** | **741 + (18 × batteries)** | **759** entity definitions in total |
+| **Total** | **745 + (18 × batteries)** | **763** entity definitions in total |
 
 > [!NOTE]
 > * **Device Group:** When *Enable Device Grouping* is enabled, entities are placed under `PV`, `Grid`, `EPS`, `Generator`, or `Battery` sub-devices; `Inverter` indicates the main device.
@@ -263,7 +263,7 @@ Complete reference of all entities created by the **LuxPower Modbus** integratio
 | BMS Request Charge | Battery | problem | `input:95` | Yes | Yes |
 | BMS Request Full Charge | Battery | problem | `input:95` | Yes | Yes |
 
-## Numbers (338)
+## Numbers (340)
 
 | Name | Device Group | Unit | Range | Step | Register | Notes | Primary Only | Enabled |
 | :--- | :--- | :--- | :--- | :---: | :--- | :--- | :---: | :---: |
@@ -314,6 +314,8 @@ Complete reference of all entities created by the **LuxPower Modbus** integratio
 | Max Generator Charge Current | Battery | A | 0–4000 | 1 | `hold:198` | — | Yes | Yes |
 | Grid Peak Shaving Power | Grid | kW | 0–25.5 | 0.1 | `hold:206` | — | Yes | Yes |
 | Grid Peak Shaving SOC | Battery | % | 0–100 | 1 | `hold:207` | — | Yes | Yes |
+| Fan 1 Max Speed | Inverter | % | 20–100 | 1 | `hold:178` | — | No | Yes |
+| Fan 2 Max Speed | Inverter | % | 20–100 | 1 | `hold:178` | — | No | Yes |
 | LCD Password | Inverter | — | 0–65535 | 1 | `hold:225` | — | Yes | Yes |
 | Battery SOC Hysteresis | Battery | % | 0–100 | 1 | `hold:253` | — | Yes | Yes |
 | Battery Voltage Hysteresis | Battery | V | 2–10 | 0.1 | `hold:254` | — | Yes | Yes |
@@ -641,10 +643,12 @@ Complete reference of all entities created by the **LuxPower Modbus** integratio
 | WattNode CT2 Direction | Inverter | switch | `hold:251` | Yes | Yes |
 | WattNode CT3 Direction | Inverter | switch | `hold:251` | Yes | Yes |
 
-## Selects (17)
+## Selects (19)
 
 | Name | Device Group | Options | Register | Primary Only | Enabled |
 | :--- | :--- | :--- | :--- | :---: | :---: |
+| Fan 1 Speed Slope | Inverter | Default, New Slope | `hold:178` | No | Yes |
+| Fan 2 Speed Slope | Inverter | Default, New Slope | `hold:178` | No | Yes |
 | AC Charge Type | Inverter | Disable, According to Time, According to Voltage, According to SOC, According to Voltage and Time, According to SOC and Time | `hold:120` | Yes | Yes |
 | Discharge Control Type | Inverter | According to Voltage, According to SOC, According to Both | `hold:120` | Yes | Yes |
 | On-Grid EOD Type | Grid | According to Voltage, According to SOC | `hold:120` | Yes | Yes |

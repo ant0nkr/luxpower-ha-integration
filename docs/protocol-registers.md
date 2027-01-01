@@ -15,6 +15,18 @@ in the "unresolved" section below) are not in it. LuxPower and EG4 share the
 protocol, but this document is for one model family, so a range that contradicts
 observed hardware is not automatically wrong — record the evidence either way.
 
+## Shared register definitions
+
+Use the shared register map by default. Document confirmed model differences
+with their evidence before adding a model-specific exception.
+
+Holding register 178 uses the low byte for Fan 1 and the high byte for Fan 2.
+Each byte stores the maximum speed percentage in bits 1–7 and the slope in
+bit 0 (0 for Default, 1 for New Slope). Three Bcaa units reported `0x8C8C`
+with both fans at 70% and Default. In #193, a GETA CJAA unit confirmed the
+low byte but did not retain Fan 2 settings. A zero high byte alone does not
+identify a model or establish Fan 2 support.
+
 ## Verified against the document
 
 These are pinned by `tests/test_register_ranges.py`. Changing one fails the suite.
