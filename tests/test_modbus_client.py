@@ -56,9 +56,7 @@ class TestLxpModbusApiClient:
     def mock_reader_writer(self):
         """Mock asyncio reader and writer."""
         reader = AsyncMock()
-        writer = AsyncMock()
-        writer.close = MagicMock()
-        writer.wait_closed = AsyncMock()
+        writer = MagicMock(spec=asyncio.StreamWriter)
         return reader, writer
 
     @pytest.fixture
@@ -197,7 +195,7 @@ class TestLxpModbusApiClient:
                 result = await client.async_request_registers(writer, reader, 0, "input", 4)
                 
                 writer.write.assert_called_once()
-                writer.drain.assert_called_once()
+                writer.drain.assert_awaited_once()
                 # The sample is one byte short of its header length, so the frame
                 # is completed from a second read.
                 reader.read.assert_called()
@@ -432,7 +430,7 @@ class TestLxpModbusApiClient:
                 # The write itself, then the settings block re-read that confirms it
                 # on the same connection.
                 assert writer.write.call_count == 2
-                assert writer.drain.call_count == 2
+                assert writer.drain.await_count == 2
 
     @pytest.mark.asyncio
     async def test_async_write_register_failure(self, client):
