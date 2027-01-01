@@ -10,11 +10,11 @@ Complete reference of all entities created by the **LuxPower Modbus** integratio
 | [Battery Sensors](#battery-sensors-18-per-battery) | 18 × batteries | Created per connected LuxPower battery when Battery Entities is enabled |
 | [Binary Sensors](#binary-sensors-5) | 5 | Grid connectivity and BMS status flags |
 | [Numbers](#numbers-340) | 340 | Writable numeric settings (exposed as `sensor` in Read-Only Mode) |
-| [Switches](#switches-31) | 31 | Writable feature toggles (exposed as `sensor` in Read-Only Mode) |
+| [Switches](#switches-32) | 32 | Writable feature toggles (exposed as `sensor` in Read-Only Mode) |
 | [Selects](#selects-19) | 19 | Writable mode selectors (exposed as `sensor` in Read-Only Mode) |
 | [Buttons](#buttons-4) | 4 | Maintenance and reset actions (omitted in Read-Only Mode) |
 | [Time](#time-144) | 144 | Charge/discharge and peak-shaving schedules (exposed as `sensor` in Read-Only Mode) |
-| **Total** | **746 + (18 × batteries)** | **764** entity definitions in total |
+| **Total** | **747 + (18 × batteries)** | **765** entity definitions in total |
 
 > [!NOTE]
 > * **Device Group:** When *Enable Device Grouping* is enabled, entities are placed under `PV`, `Grid`, `EPS`, `Generator`, or `Battery` sub-devices; `Inverter` indicates the main device.
@@ -608,7 +608,7 @@ Complete reference of all entities created by the **LuxPower Modbus** integratio
 | Peak Shaving SOC Limit 2 Sun | Schedules | % | 0–100 | 1 | `hold:720` | — | Yes | Yes |
 | Peak Shaving Volt Limit 2 Sun | Schedules | V | 40–59 | 0.1 | `hold:721` | Scaled by battery voltage (12/24/48 V) | Yes | Yes |
 
-## Switches (31)
+## Switches (32)
 
 | Name | Device Group | Device Class | Register | Primary Only | Enabled |
 | :--- | :--- | :--- | :--- | :---: | :---: |
@@ -629,6 +629,7 @@ Complete reference of all entities created by the **LuxPower Modbus** integratio
 | Green Mode | Inverter | switch | `hold:110` | Yes | Yes |
 | Eco Mode | Inverter | switch | `hold:110` | Yes | Yes |
 | Half Hour AC Charge Start | Inverter | switch | `hold:120` | Yes | Yes |
+| Generator Boost | Generator | switch | `hold:179` | No | Yes |
 | AC CT Direction Reversed | Grid | switch | `hold:179` | Yes | Yes |
 | Volt-Watt Function | Grid | switch | `hold:179` | Yes | Yes |
 | Grid Peak Shaving | Grid | switch | `hold:179` | Yes | Yes |

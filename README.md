@@ -165,7 +165,7 @@ All energy sensors use `total_increasing` in `kWh`. Map the `Total` sensors in *
 
 ## Entities
 
-See [ENTITIES.md](ENTITIES.md) for the complete reference table of all 746 inverter entities and 18 per-battery sensors.
+See [ENTITIES.md](ENTITIES.md) for the complete reference table of all 747 inverter entities and 18 per-battery sensors.
 
 ### Sensors
 Provides operational, energy, and diagnostic data, including:

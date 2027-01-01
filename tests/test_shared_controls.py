@@ -34,6 +34,7 @@ def test_fan_write_preserves_other_fields(name, original, value, expected):
     "name,register,mask",
     [
         ("Share Battery", 110, 0x0008),
+        ("Generator Boost", 179, 0x0100),
     ],
 )
 def test_switch_write_preserves_other_bits(name, register, mask):
