@@ -25,6 +25,7 @@ INTEGRATION_MODULES = [
     "custom_components.lxp_modbus.diagnostics",
     "custom_components.lxp_modbus.entity",
     "custom_components.lxp_modbus.number",
+    "custom_components.lxp_modbus.profiles",
     "custom_components.lxp_modbus.select",
     "custom_components.lxp_modbus.sensor",
     "custom_components.lxp_modbus.switch",

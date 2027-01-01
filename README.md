@@ -96,6 +96,7 @@ Configuration is done entirely through the Home Assistant UI:
 | **Enable Device Grouping** | boolean | `true` | (Optional) Group entities into logical sub-devices (`PV`, `Grid`, `EPS`, `Generator`, `Battery`). |
 | **Battery Entities** | string | `none` | (Optional) Battery BMS monitoring mode: `none` (disabled), `auto` (auto-discover), or comma-separated battery serial numbers. |
 | **Battery Voltage (V)** | integer | `48` | (Optional) Battery system voltage class (`12`, `24`, or `48`). Adjusts battery voltage limits and ranges to match your system. |
+| **Entities your inverter model does not implement** | string | `keep` | (Optional) How to handle unsupported entities: `keep`, `disable` or `hide`. Models without a verified profile keep all entities. See [Model profiles](#model-profiles). |
 
 > [!WARNING]
 > **Read-Only Mode** fundamentally changes the entity types created for inverter controls:
@@ -104,6 +105,30 @@ Configuration is done entirely through the Home Assistant UI:
 > * **`true`:** Exposes those settings as read-only `sensor` entities so you can view values without modifying them.
 >
 > **Choose this carefully during initial setup.** Changing this option later will **delete** the existing control entities and replace them with `sensor` entities (or vice versa), which will break dashboards, automations, and entity history.
+
+### Model profiles
+
+The integration uses the shared register map by default. At startup, it compares
+the device type (holding register 19) and model code (holding registers 7–8)
+against verified captures. The first profile covers the single-phase LuxPower
+SNA12000 EU (device type 22, model `fcaa`). Missing or unmatched identifiers
+leave all entities unchanged. Diagnostics show the selected profile and reason.
+
+Choose how to handle entities the profile identifies as unsupported.
+
+* `keep` (default) preserves the normal entity list and defaults.
+* `disable` registers new unsupported entities as disabled. Existing registry
+  entries keep their enabled or disabled state.
+* `hide` skips unsupported entities. Existing entries retain their history but
+  may appear unavailable until you switch back.
+
+These options also apply to read-only controls. They preserve entity IDs and
+register decoding. A zero reading alone does not establish missing support.
+
+To propose a profile, include the model, firmware, capture method and evidence
+for each exception. Follow the example in `tests/fixtures/profiles/`. Redact
+serial numbers, including holding registers 2–6 and input registers 115–119,
+before posting a capture.
 
 ### Device Grouping
 

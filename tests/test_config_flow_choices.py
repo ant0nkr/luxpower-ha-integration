@@ -31,6 +31,7 @@ from custom_components.lxp_modbus.const import (
     CONF_POLL_INTERVAL,
     CONF_RATED_POWER,
     CONF_REGISTER_BLOCK_SIZE,
+    CONF_UNSUPPORTED_ENTITIES,
     LEGACY_REGISTER_BLOCK_SIZE,
 )
 
@@ -99,6 +100,7 @@ async def test_user_form_defaults_are_option_values():
     fields = _serialize(result["data_schema"])
     assert _field_value(fields[CONF_REGISTER_BLOCK_SIZE]) == "125"
     assert _field_value(fields[CONF_BATTERY_VOLTAGE_CLASS]) == "48"
+    assert _field_value(fields[CONF_UNSUPPORTED_ENTITIES]) == "keep"
 
 
 @pytest.mark.asyncio
@@ -113,6 +115,7 @@ async def test_options_submit_stores_ints():
             CONF_INVERTER_SERIAL: "inv1234567 ",
             CONF_REGISTER_BLOCK_SIZE: "40",
             CONF_BATTERY_VOLTAGE_CLASS: "12",
+            CONF_UNSUPPORTED_ENTITIES: "hide",
         }
         # HA validates the submitted data against the form schema first
         user_input = form["data_schema"](submitted)
@@ -125,6 +128,7 @@ async def test_options_submit_stores_ints():
     assert saved[CONF_INVERTER_SERIAL] == "INV1234567"
     assert saved[CONF_REGISTER_BLOCK_SIZE] == 40
     assert saved[CONF_BATTERY_VOLTAGE_CLASS] == 12
+    assert saved[CONF_UNSUPPORTED_ENTITIES] == "hide"
 
 
 @pytest.mark.asyncio

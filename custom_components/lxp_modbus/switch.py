@@ -5,6 +5,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .const import DOMAIN, CONF_ENTITY_PREFIX, DEFAULT_ENTITY_PREFIX
 from .entity import ModbusBridgeEntity
+from .profiles import entry_descriptions
 from .entity_descriptions.switch_types import SWITCH_TYPES
 
 _LOGGER = logging.getLogger(__name__)
@@ -17,7 +18,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
     entities = [
         ModbusBridgeSwitch(coordinator, entry, desc, entity_prefix, api_client)
-        for desc in SWITCH_TYPES
+        for desc in entry_descriptions(hass.data[DOMAIN][entry.entry_id], SWITCH_TYPES, "switch")
     ]
     async_add_entities(entities)
 

@@ -17,7 +17,8 @@
           "connection_retries": "Connection Retry Attempts",
           "enable_device_grouping": "Enable Device Grouping",
           "battery_entities": "Battery Entities",
-          "battery_voltage_class": "Battery Voltage (V)"
+          "battery_voltage_class": "Battery Voltage (V)",
+          "unsupported_entities": "Entities your inverter model does not implement"
         },
         "data_description": {
           "host": "The IP address of your inverter's WiFi dongle.",
@@ -32,7 +33,8 @@
           "connection_retries": "Number of connection retry attempts before giving up (default is 3).",
           "enable_device_grouping": "Group entities into sub-devices (PV, Grid, EPS, Generator, Battery) for better organization.",
           "battery_entities": "Set to 'none' to disable, 'auto' to auto-discover batteries, or enter comma-separated battery serial numbers.",
-          "battery_voltage_class": "The nominal voltage of your battery bank: 12, 24 or 48 V. Voltage limits are written for 48 V systems and are scaled to match your battery."
+          "battery_voltage_class": "The nominal voltage of your battery bank: 12, 24 or 48 V. Voltage limits are written for 48 V systems and are scaled to match your battery.",
+          "unsupported_entities": "For inverter models with a verified profile, entities the model does not implement can be kept (keep), created disabled (disable, only affects entities not created yet) or not created (hide). Other models are not affected."
         }
       }
     },
@@ -65,7 +67,8 @@
           "connection_retries": "Connection Retry Attempts",
           "enable_device_grouping": "Enable Device Grouping",
           "battery_entities": "Battery Entities",
-          "battery_voltage_class": "Battery Voltage (V)"
+          "battery_voltage_class": "Battery Voltage (V)",
+          "unsupported_entities": "Entities your inverter model does not implement"
         },
         "data_description": {
           "host": "The IP address of your inverter's WiFi dongle.",
@@ -80,7 +83,8 @@
           "connection_retries": "Number of connection retry attempts before giving up (default is 3).",
           "enable_device_grouping": "Group entities into sub-devices (PV, Grid, EPS, Generator, Battery) for better organization.",
           "battery_entities": "Set to 'none' to disable, 'auto' to auto-discover batteries, or enter comma-separated battery serial numbers.",
-          "battery_voltage_class": "The nominal voltage of your battery bank: 12, 24 or 48 V. Voltage limits are written for 48 V systems and are scaled to match your battery."
+          "battery_voltage_class": "The nominal voltage of your battery bank: 12, 24 or 48 V. Voltage limits are written for 48 V systems and are scaled to match your battery.",
+          "unsupported_entities": "For inverter models with a verified profile, entities the model does not implement can be kept (keep), created disabled (disable, only affects entities not created yet) or not created (hide). Other models are not affected."
         }
       }
     },

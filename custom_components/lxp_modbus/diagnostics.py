@@ -7,7 +7,14 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_DONGLE_SERIAL, CONF_HOST, CONF_INVERTER_SERIAL, DOMAIN
+from .const import (
+    CONF_DONGLE_SERIAL,
+    CONF_HOST,
+    CONF_INVERTER_SERIAL,
+    CONF_UNSUPPORTED_ENTITIES,
+    DEFAULT_UNSUPPORTED_ENTITIES,
+    DOMAIN,
+)
 
 # Serial numbers identify the hardware and the host is a local address; both are
 # redacted so a diagnostics dump can be attached to a public issue.
@@ -31,6 +38,15 @@ async def async_get_config_entry_diagnostics(
             "platforms": [str(platform) for platform in entry_data.get("platforms", [])],
         },
     }
+
+    selection = entry_data.get("profile")
+    if selection is not None:
+        diagnostics["profile"] = {
+            **selection.as_diagnostics(),
+            "unsupported_entities": (entry_data.get("settings") or {}).get(
+                CONF_UNSUPPORTED_ENTITIES, DEFAULT_UNSUPPORTED_ENTITIES
+            ),
+        }
 
     if coordinator is not None:
         diagnostics["coordinator"] = {
