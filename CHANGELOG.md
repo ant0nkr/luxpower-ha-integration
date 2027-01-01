@@ -5,6 +5,7 @@ All notable releases of this project are documented in this file. Full release n
 ## [Unreleased]
 
 ### Fixed
+### Fixed
 * Dongle and inverter serial numbers are now upper-cased and trimmed during setup and reconfiguration, so serials typed in lower case no longer fail with a serial mismatch.
 
 ## [1.1.2] - 2026-11-11
